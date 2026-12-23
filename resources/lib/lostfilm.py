@@ -1139,7 +1139,7 @@ class Lostfilm:
         except:
             pass
 
-        if not serial_id or not se_code:
+        if not serial_id or not se_code or se_code.endswith('999'):
             return
 
         is_movie = False
@@ -2035,14 +2035,20 @@ class Lostfilm:
                         series[i] = x['path'][-1]
 
                 for i in sorted(series, key=series.get):
-                    self.create_line(title=series[i], folder=False, params={'mode': 'torrent_part', 'id': file_name, 'param': i}, **info)
+                    self.create_line(title=series[i], folder=False, params={'mode': 'torrent_part', 'id': file_name, 'param': i, 'serial_id': self.params['id'], 'code': se_code}, **info)
             else:
-                self.create_line(title=torrent['info']['name'], folder=False, params={'mode': 'torrent_part', 'id': file_name, 'param': 0}, **info)
+                self.create_line(title=torrent['info']['name'], folder=False, params={'mode': 'torrent_part', 'id': file_name, 'param': 0, 'serial_id': self.params['id'], 'code': se_code}, **info)
 
         if self.params['param']:
             torrent_file = os.path.join(torrents_dir, self.params['id'])
 
-            self.exec_selector_part(torrent_index=self.params['param'], torrent_url=torrent_file)
+            confirm = self.exec_selector_part(torrent_index=self.params['param'], torrent_url=torrent_file)
+
+            if confirm:
+                self.add_history(
+                    serial_id=self.params.get('serial_id', ''),
+                    se_code=self.params.get('code', '')
+                    )
 
         xbmcplugin.endOfDirectory(handle, succeeded=True)
         return
